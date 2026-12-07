@@ -1,0 +1,12 @@
+{
+  "projectName": "Uml",
+  "languages": [
+    {
+      "id": "uml-dsl",
+      "grammar": "src/language/uml.langium",
+      "fileExtensions": [".uml"],
+      "monarch": { "out": "src/language/syntax/monarch.ts" }
+    }
+  ],
+  "out": "src/language/generated"
+}

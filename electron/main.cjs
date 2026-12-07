@@ -1,0 +1,72 @@
+/**
+ * Головний процес Electron: створює вікно застосунку UML Studio
+ * і завантажує зібраний вебзастосунок (dist/index.html).
+ */
+const { app, BrowserWindow, Menu, shell } = require('electron');
+const path = require('node:path');
+
+function createWindow() {
+    const win = new BrowserWindow({
+        width: 1440,
+        height: 900,
+        minWidth: 1100,
+        minHeight: 680,
+        title: 'UML Studio',
+        backgroundColor: '#f4f6fa',
+        show: false,
+        icon: path.join(__dirname, '..', 'dist', 'icon.png'),
+        webPreferences: {
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: true,
+            spellcheck: false,
+        },
+    });
+
+    // Власне меню реалізовано в інтерфейсі застосунку
+    Menu.setApplicationMenu(null);
+
+    win.once('ready-to-show', () => {
+        win.maximize();
+        win.show();
+    });
+
+    // Зовнішні посилання відкриваються у браузері за замовчуванням
+    win.webContents.setWindowOpenHandler(({ url }) => {
+        void shell.openExternal(url);
+        return { action: 'deny' };
+    });
+
+    // Режим самоперевірки збірки: вивід консолі рендерера та знімок вікна у файл
+    const screenshotPath = process.env.UML_STUDIO_SCREENSHOT;
+    if (screenshotPath) {
+        win.webContents.on('console-message', (event) => {
+            console.log(`[renderer:${event.level}] ${event.message}`);
+        });
+        win.webContents.once('did-finish-load', () => {
+            setTimeout(async () => {
+                const image = await win.webContents.capturePage();
+                require('node:fs').writeFileSync(screenshotPath, image.toPNG());
+                app.quit();
+            }, 6000);
+        });
+    }
+
+    const devUrl = process.env.UML_STUDIO_DEV_URL;
+    if (devUrl) {
+        void win.loadURL(devUrl);
+    } else {
+        void win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+    }
+}
+
+app.whenReady().then(() => {
+    createWindow();
+    app.on('activate', () => {
+        if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    });
+});
+
+app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit();
+});
