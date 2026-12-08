@@ -33,6 +33,16 @@ describe('Layout Engine', () => {
                 expect(p.y).toBeLessThanOrEqual(src.y + src.height + 1);
             }
             if (sample.kind === 'useCaseDiagram') {
+                // Лінії зв'язків не перетинаються між собою
+                const segments = layout.edges.map(e => [e.points[0], e.points[e.points.length - 1]] as const);
+                const cross = (a: typeof segments[number], b: typeof segments[number]) => {
+                    const d = (p: { x: number; y: number }, q: { x: number; y: number }, r: { x: number; y: number }) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+                    const [p1, p2] = a, [p3, p4] = b;
+                    return d(p1, p2, p3) * d(p1, p2, p4) < -1e-6 && d(p3, p4, p1) * d(p3, p4, p2) < -1e-6;
+                };
+                let crossings = 0;
+                for (let i = 0; i < segments.length; i++) for (let j = i + 1; j < segments.length; j++) if (cross(segments[i], segments[j])) crossings++;
+                expect(crossings).toBe(0);
                 const system = layout.nodes.find(n => n.node.kind === 'system')!;
                 const order = layout.nodes.find(n => n.id === 'Order')!;
                 expect(order.x).toBeGreaterThan(system.x);

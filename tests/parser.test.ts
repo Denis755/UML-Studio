@@ -31,6 +31,7 @@ abstract class A { - x: int [0..1]
 class B extends A
 A "1" *-- "*" B : parts`);
         expect(model!.nodes.map(n => n.id)).toEqual(['A', 'B']);
+        expect(model!.nodes.map(n => n.stereotype)).toEqual(['abstract', undefined]);
         expect(model!.nodes[0].attributes[0].text).toBe('-x: int [0..1]');
         expect(model!.nodes[0].operations[0].text).toBe('+f(a: int, b: List<String>): void');
         expect(model!.edges.map(e => e.kind)).toEqual(['generalization', 'composition']);
@@ -131,5 +132,12 @@ describe('Semantic Validator: послідовність і діяльність
         const c = await codes('activityDiagram\nstart S\ndecision D\naction X\nend E\nS -> D\nD -> E : "так"');
         expect(c).toContain('UML-ACT-07');
         expect(c).toContain('UML-ACT-13');
+    });
+});
+
+describe('DSL Parser: стереотипи', () => {
+    it('поєднує «abstract» із заданим стереотипом', async () => {
+        const { model } = await analyzeDsl('classDiagram\nabstract class A <<entity>>\ninterface I\nenum E { X }');
+        expect(model!.nodes.map(n => n.stereotype)).toEqual(['abstract, entity', 'interface', 'enumeration']);
     });
 });

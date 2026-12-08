@@ -63,7 +63,11 @@ class EditorBridge {
             return;
         }
         const r = { startLineNumber: range.startLine, startColumn: range.startColumn, endLineNumber: range.endLine, endColumn: range.endColumn };
-        editor.setSelection(r);
+        // Виділення «знизу вгору»: курсор стоїть на початку елемента, а не в кінці його блоку
+        editor.setSelection({
+            selectionStartLineNumber: range.endLine, selectionStartColumn: range.endColumn,
+            positionLineNumber: range.startLine, positionColumn: range.startColumn,
+        });
         editor.revealRangeInCenterIfOutsideViewport(r);
         editor.focus();
     }

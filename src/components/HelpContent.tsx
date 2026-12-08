@@ -13,11 +13,14 @@ const SAMPLES: Record<DiagramKind, string> = {
 
 const RULES: Record<DiagramKind, [string, string][]> = {
     classDiagram: [
-        ['class Name { … }', 'клас; abstract class — абстрактний клас'],
+        ['class Name { … }', 'клас'],
+        ['abstract class Name { … }', 'абстрактний клас (над ім\'ям — «abstract», ім\'я курсивом)'],
         ['interface Name { … }', 'інтерфейс'],
         ['enum Name { A, B }', 'перелік'],
-        ['<<stereotype>>', 'стереотип після імені класу'],
-        ['extends A, implements I', 'наслідування та реалізація в оголошенні'],
+        ['class Name <<stereotype>>', 'стереотип (записується після імені класу)'],
+        ['class C extends A', 'наслідування; те саме, що окремий рядок C --|> A'],
+        ['class C implements I, J', 'реалізація інтерфейсів; те саме, що C ..|> I'],
+        ['class C extends A implements I', 'обидва ключові слова разом (спочатку extends)'],
         ['+ - # ~', 'видимість: public, private, protected, package'],
         ['- name: Type [0..1]', 'атрибут з типом і кратністю'],
         ['+ op(a: int): void', 'операція з параметрами й типом результату'],
@@ -95,7 +98,7 @@ export function HelpContent() {
             <p className="muted">
                 Гарячі клавіші: Ctrl+S — зберегти проєкт у файл, Ctrl+O — відкрити з файлу, Ctrl+N — нова діаграма, Ctrl+E — експорт,
                 Ctrl+Z / Ctrl+Y — скасувати / повторити, Ctrl+Space — автодоповнення, Ctrl+Shift+F — пошук елементів, Ctrl+0 — вписати діаграму у вікно,
-                коліщатко миші — масштаб, перетягування полотна — панорамування.
+                колесико миші — масштаб, перетягування полотна — панорамування.
             </p>
         </div>
     );

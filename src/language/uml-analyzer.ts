@@ -145,7 +145,11 @@ export function buildModel(diagram: Diagram, toRange: RangeMapper): UmlModel {
                 });
                 nodes.push({
                     id: e.name, kind: e.kind, name: e.name, label: e.label,
-                    stereotype: e.stereotype?.name ?? (e.kind === 'interface' ? 'interface' : e.kind === 'enum' ? 'enumeration' : undefined),
+                    // Абстрактність показується і курсивом імені, і явною позначкою «abstract» над ним
+                    stereotype: [
+                        e.abstract && e.kind === 'class' ? 'abstract' : undefined,
+                        e.stereotype?.name ?? (e.kind === 'interface' ? 'interface' : e.kind === 'enum' ? 'enumeration' : undefined),
+                    ].filter(Boolean).join(', ') || undefined,
                     isAbstract: e.abstract,
                     attributes: e.members.filter(m => !m.operation).map(toMember),
                     operations: e.members.filter(m => m.operation).map(toMember),

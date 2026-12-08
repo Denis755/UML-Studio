@@ -2,8 +2,14 @@
  * Головний процес Electron: створює вікно застосунку UML Studio
  * і завантажує зібраний вебзастосунок (dist/index.html).
  */
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
 const path = require('node:path');
+
+// Окремий каталог даних (IndexedDB) — використовується наскрізними тестами,
+// щоб не змінювати проєкти користувача
+if (process.env.UML_STUDIO_USER_DATA) {
+    app.setPath('userData', process.env.UML_STUDIO_USER_DATA);
+}
 
 function createWindow() {
     const win = new BrowserWindow({
@@ -52,8 +58,14 @@ function createWindow() {
         });
     }
 
-    const devUrl = process.env.UML_STUDIO_DEV_URL;
+    // Режим розробки (`npm run dev:desktop`): вікно завантажує застосунок із dev-сервера Vite
+    // з гарячим перезавантаженням; інакше — зібрані файли з dist/.
+    const devUrl = process.env.UML_STUDIO_DEV_URL ?? (process.argv.includes('--dev') ? 'http://localhost:5173' : undefined);
     if (devUrl) {
+        win.webContents.once('did-fail-load', () => {
+            dialog.showErrorBox('UML Studio', `Не вдалося підключитися до ${devUrl}.\nСпочатку запустіть сервер розробки командою «npm run dev».`);
+            app.quit();
+        });
         void win.loadURL(devUrl);
     } else {
         void win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));

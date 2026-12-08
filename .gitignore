@@ -5,3 +5,7 @@ release/
 .vite/
 build/*
 !build/icon.png
+coverage/
+test-results/
+playwright-report/
+screenshots/

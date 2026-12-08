@@ -105,7 +105,7 @@ function Workspace() {
                 <div className="pane-header">
                     <Icon name="fit" size={14} />
                     <span>Візуальне подання</span>
-                    <span className="pane-sub">коліщатко — масштаб, перетягування — переміщення, клік по елементу — перехід до тексту</span>
+                    <span className="pane-sub">колесико — масштаб, перетягування — переміщення, клік по елементу — перехід до тексту</span>
                 </div>
                 <CanvasEditor />
             </section>

@@ -13,6 +13,7 @@ export default defineConfig({
         },
     },
     server: { port: 5173, strictPort: true },
+    preview: { port: 4173, strictPort: true },
     build: {
         outDir: 'dist',
         chunkSizeWarningLimit: 8000,
@@ -22,5 +23,14 @@ export default defineConfig({
     test: {
         environment: 'node',
         include: ['tests/**/*.test.ts'],
+        // Звіт про покриття модульними тестами логіки застосунку
+        // (інтерфейс React перевіряється наскрізними тестами в e2e/)
+        coverage: {
+            provider: 'v8',
+            include: ['src/language/**/*.ts', 'src/layout/**/*.ts', 'src/search/**/*.ts', 'src/storage/**/*.ts', 'src/model/**/*.ts', 'src/editor/completion.ts'],
+            exclude: ['src/language/generated/**', 'src/language/syntax/**'],
+            reporter: ['text', 'html'],
+            reportsDirectory: 'coverage',
+        },
     },
 });

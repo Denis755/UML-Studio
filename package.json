@@ -9,14 +9,17 @@
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
-    "langium:generate": "langium generate",
-    "dev": "vite",
+    "dev": "vite --open",
+    "dev:desktop": "electron . --dev",
+    "web": "npm run build && vite preview --open",
+    "desktop": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --win nsis --x64",
     "build": "langium generate && tsc --noEmit && vite build",
-    "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "electron": "electron .",
-    "dist": "npm run build && electron-builder --win nsis --x64"
+    "langium:generate": "langium generate",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "npm run build && playwright test"
   },
   "build": {
     "appId": "ua.kpi.umlstudio",
@@ -53,14 +56,17 @@
     "artifactName": "UML-Studio-Setup-${version}.${ext}"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "dexie": "^4.4.7",
     "electron": "^45.6.1",
     "electron-builder": "^26.18.0",
     "elkjs": "^0.12.2",
+    "fake-indexeddb": "^6.2.9",
     "html-to-image": "^1.11.13",
     "langium": "^4.4.2",
     "langium-cli": "^4.4.1",
@@ -71,6 +77,5 @@
     "vite": "^8.4.1",
     "vitest": "^5.1.2",
     "zustand": "^5.1.0"
-  },
-  "dependencies": {}
+  }
 }

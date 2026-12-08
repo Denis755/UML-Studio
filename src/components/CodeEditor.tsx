@@ -38,6 +38,9 @@ export function CodeEditor() {
             folding: true,
             padding: { top: 8 },
             suggest: { showWords: false },
+            stickyScroll: { enabled: false },
+            // Українські літери (і, а, о…) не позначаємо як «схожі на латинські»
+            unicodeHighlight: { ambiguousCharacters: false, invisibleCharacters: false },
         });
         editorRef.current = editor;
         editorBridge.register(editor, monaco);
