@@ -200,7 +200,7 @@ function AboutDialog() {
     return (
         <Modal title="Про програму" onClose={close} footer={<><div className="spacer" /><button className="btn btn-primary" onClick={close}>Закрити</button></>}>
             <div className="about">
-                <div className="about-logo">U</div>
+                <img className="about-logo" src="./icon.svg" alt="" />
                 <div>
                     <h3>UML Studio 1.0</h3>
                     <p>Програмне забезпечення для конструювання UML-діаграм на основі текстового опису (підхід «Docs-as-Code»).</p>

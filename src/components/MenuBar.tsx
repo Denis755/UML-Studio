@@ -70,7 +70,7 @@ export function MenuBar() {
 
     return (
         <div className="menubar" ref={ref}>
-            <div className="app-title"><span className="logo">U</span> UML Studio</div>
+            <div className="app-title"><img className="logo" src="./icon.svg" alt="" /> UML Studio</div>
             {Object.entries(menus).map(([title, items]) => (
                 <div key={title} className="menu">
                     <button className={`menu-title${open === title ? ' open' : ''}`}
