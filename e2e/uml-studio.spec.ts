@@ -264,3 +264,40 @@ test('E2E-14: масштабування й панорамне переміще�
     await page.mouse.up();
     await expect.poll(transform).not.toBe(start);
 });
+
+test('E2E-15: гарячі клавіші працюють у кириличній розкладці', async () => {
+    ctx = await launchApp();
+    const { page } = ctx;
+    await stubFilePickers(page);
+    // Емуляція натискань в українській розкладці: символ кириличний, фізична клавіша — латинська
+    const press = (target: 'window' | 'editor', key: string, code: string, keyCode: number, shift = false) =>
+        page.evaluate(({ target, key, code, keyCode, shift }) => {
+            const el = target === 'editor' ? document.querySelector('.monaco-editor textarea')! : window;
+            const init = { key, code, keyCode, which: keyCode, ctrlKey: true, shiftKey: shift, bubbles: true, cancelable: true };
+            el.dispatchEvent(new KeyboardEvent('keydown', init));
+            el.dispatchEvent(new KeyboardEvent('keyup', init));
+        }, { target, key, code, keyCode, shift });
+
+    // Ctrl+S («і» на місці S) — збереження проєкту у файл
+    await press('window', 'і', 'KeyS', 83);
+    await expect(page.locator('.toast-success', { hasText: '.umlproj.json' })).toBeVisible();
+    // Ctrl+N («т» на місці N) — діалог нової діаграми
+    await press('window', 'т', 'KeyN', 78);
+    await expect(page.locator('.modal', { hasText: 'Нова діаграма' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    // Ctrl+Shift+F («а» на місці F) — пошук
+    await press('window', 'А', 'KeyF', 70, true);
+    await expect(page.locator('.search-input input')).toBeVisible();
+    await page.locator('.sidebar-tabs button', { hasText: 'Проєкт' }).click();
+    // Ctrl+Z («я» на місці Z) у редакторі Monaco — скасування зміни
+    const original = await activeSource(page);
+    await appendText(page, 'class LayoutTest');
+    await expect.poll(() => activeSource(page)).toContain('class LayoutTest');
+    for (let i = 0; i < 4 && (await activeSource(page)) !== original; i++) await press('editor', 'я', 'KeyZ', 90);
+    await expect.poll(() => activeSource(page)).toBe(original);
+    // Ctrl+0 — вписати діаграму у вікно (масштаб змінюється)
+    await page.locator('.canvas-controls button[title^="Збільшити"]').click();
+    const zoomed = await page.locator('.zoom-value').textContent();
+    await press('window', '0', 'Digit0', 48);
+    await expect(page.locator('.zoom-value')).not.toHaveText(zoomed!);
+});

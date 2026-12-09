@@ -63,11 +63,22 @@ export const redo = () => editorBridge.redo();
 export const findInText = () => editorBridge.find();
 export const formatText = () => editorBridge.format();
 
+/**
+ * Латинська літера фізичної клавіші. Використовується e.code (позиція клавіші на клавіатурі),
+ * а не e.key (символ із поточної розкладки), тому комбінації працюють в українській,
+ * російській та будь-якій іншій розкладці: Ctrl+S у кириличній розкладці дає key «і»/«ы», але code «KeyS».
+ */
+export function physicalKey(e: KeyboardEvent): string {
+    if (/^Key[A-Z]$/.test(e.code)) return e.code.slice(3).toLowerCase();
+    if (/^Digit[0-9]$/.test(e.code)) return e.code.slice(5);
+    return e.key.toLowerCase();
+}
+
 /** Глобальні гарячі клавіші. */
 export function installShortcuts(): () => void {
     const onKey = (e: KeyboardEvent) => {
         const ctrl = e.ctrlKey || e.metaKey;
-        const key = e.key.toLowerCase();
+        const key = physicalKey(e);
         const hasProject = !!store().project;
         if (e.key === 'F1') { e.preventDefault(); store().openDialog({ type: 'help' }); return; }
         if (!ctrl) return;

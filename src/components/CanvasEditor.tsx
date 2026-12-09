@@ -87,13 +87,13 @@ export function CanvasEditor() {
         return () => el.removeEventListener('wheel', onWheel);
     }, [zoomAt, applyView]);
 
-    // Гарячі клавіші масштабу
+    // Гарячі клавіші масштабу (за фізичною клавішею — незалежно від розкладки)
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (!(e.ctrlKey || e.metaKey)) return;
-            if (e.key === '=' || e.key === '+') { e.preventDefault(); zoomAt(1.2); }
-            else if (e.key === '-') { e.preventDefault(); zoomAt(1 / 1.2); }
-            else if (e.key === '0') { e.preventDefault(); fit(); }
+            if (e.code === 'Equal' || e.code === 'NumpadAdd') { e.preventDefault(); zoomAt(1.2); }
+            else if (e.code === 'Minus' || e.code === 'NumpadSubtract') { e.preventDefault(); zoomAt(1 / 1.2); }
+            else if (e.code === 'Digit0' || e.code === 'Numpad0') { e.preventDefault(); fit(); }
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
